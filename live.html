@@ -6,12 +6,12 @@
 <title>লাইভ ভিউয়ার</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#05070f;color:#eaf2ff;font-family:system-ui,-apple-system,sans-serif}
-header{padding:12px 14px;border-bottom:1px solid #1b2839;display:flex;gap:8px;align-items:center}
-select,input{flex:1;padding:10px;border-radius:9px;border:1px solid #24344d;background:#0d1520;color:#fff;font-size:13px;font-family:inherit;min-width:0}
-button{padding:10px 14px;border-radius:9px;border:0;background:#22d3ee;color:#03121a;font-weight:700;font-family:inherit;cursor:pointer}
+body{margin:0;background:#f0eff0;color:#eaf2ff;font-family:system-ui,-apple-system,sans-serif}
+header{padding:12px 14px;border-bottom:1px solid #d3e4fa;display:flex;gap:8px;align-items:center}
+select,input{flex:1;padding:10px;border-radius:9px;border:1px solid #2873eb;background:linear-gradient(180deg,#dfd9df,#909192);color:#fff;font-size:13px;font-family:inherit;min-width:0}
+button{padding:10px 14px;border-radius:9px;border:0;background:#22d3ee;color:#3aa3db;font-weight:700;font-family:inherit;cursor:pointer}
 #status{padding:8px 14px;font-size:12.5px;color:#93a4c0}
-#stage{background:#000;min-height:200px;display:grid;place-items:center}
+#stage{background:linear-gradient(180deg,#f0eff0,#d3e4fa);min-height:200px;display:grid;place-items:center}
 #f{width:100%;display:block}
 #empty{color:#55677f;font-size:13px;padding:40px 20px;text-align:center}
 .dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;margin-right:6px;animation:bl 1s infinite}
@@ -28,7 +28,8 @@ button{padding:10px 14px;border-radius:9px;border:0;background:#22d3ee;color:#03
 <div id="stage"><div id="empty">উপরে একটা ডিভাইস বেছে নিন</div><img id="f" alt=""></div>
 
 <script>
-const URL_ = 'https://script.google.com/macros/s/AKfycbwvMnXsAuyYt3AmzUE8bYrizJ0bVutmTNoOh-o-7JgQe3TXuFxVqmkrswFhVlJBQDf0/exec';
+const URL_ = 'https://script.google.com/macros/s/AKfycbwvMnXsAuyYt3AmzUE8bYrizJ0bVutmTNoOh-o-7JgQe3TXuFxVqmkrswFhVlJBQDf0/exec
+';
 let target = '';
 let timer = null;
 
@@ -65,6 +66,7 @@ async function loadList(){
     const r = await fetch(URL_ + '?list=1&t=' + Date.now(), { cache:'no-store' });
     const j = await r.json();
     if(!j.devices) return;
+    $('#dev').innerHTML = '<option value="">— ডিভাইস বেছে নিন —</option>';
     j.devices.sort((a,b) => b.last - a.last).forEach(d => {
       const o = document.createElement('option');
       const age = Math.round((Date.now() - d.last) / 1000);
