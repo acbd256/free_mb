@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>লাইভ ভিউয়ার</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05070f;color:#eaf2ff;font-family:system-ui,-apple-system,sans-serif}
+header{padding:12px 14px;border-bottom:1px solid #1b2839;display:flex;gap:8px;align-items:center}
+select,input{flex:1;padding:10px;border-radius:9px;border:1px solid #24344d;background:#0d1520;color:#fff;font-size:13px;font-family:inherit;min-width:0}
+button{padding:10px 14px;border-radius:9px;border:0;background:#22d3ee;color:#03121a;font-weight:700;font-family:inherit;cursor:pointer}
+#status{padding:8px 14px;font-size:12.5px;color:#93a4c0}
+#stage{background:#000;min-height:200px;display:grid;place-items:center}
+#f{width:100%;display:block}
+#empty{color:#55677f;font-size:13px;padding:40px 20px;text-align:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;margin-right:6px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<header>
+  <select id="dev"><option value="">— ডিভাইস বেছে নিন —</option></select>
+  <input id="manual" placeholder="অথবা device id">
+  <button id="go">দেখুন</button>
+</header>
+<div id="status">অপেক্ষা করছে…</div>
+<div id="stage"><div id="empty">উপরে একটা ডিভাইস বেছে নিন</div><img id="f" alt=""></div>
+
+<script>
+const URL_ = 'https://script.google.com/macros/s/AKfycbwvMnXsAuyYt3AmzUE8bYrizJ0bVutmTNoOh-o-7JgQe3TXuFxVqmkrswFhVlJBQDf0/exec';
+let target = '';
+let timer = null;
+
+const $ = s => document.querySelector(s);
+
+function setTarget(id){
+  target = id || '';
+  if(!target) return;
+  $('#empty').style.display = 'none';
+  localStorage.setItem('lastDev', target);
+  clearInterval(timer);
+  tick();
+  timer = setInterval(tick, 2000);
+}
+
+async function tick(){
+  if(!target) return;
+  try{
+    const r = await fetch(URL_ + '?live=' + encodeURIComponent(target) + '&t=' + Date.now(), { cache:'no-store' });
+    const j = await r.json();
+    if(j.ok){
+      $('#f').src = 'data:image/jpeg;base64,' + j.b64;
+      $('#status').innerHTML = '<span class="dot"></span>লাইভ · ' + new Date().toLocaleTimeString('bn-BD');
+    }else{
+      $('#status').textContent = 'এই ডিভাইস থেকে এখনো ফ্রেম আসেনি';
+    }
+  }catch(e){
+    $('#status').textContent = 'সংযোগ সমস্যা — আবার চেষ্টা হচ্ছে';
+  }
+}
+
+async function loadList(){
+  try{
+    const r = await fetch(URL_ + '?list=1&t=' + Date.now(), { cache:'no-store' });
+    const j = await r.json();
+    if(!j.devices) return;
+    j.devices.sort((a,b) => b.last - a.last).forEach(d => {
+      const o = document.createElement('option');
+      const age = Math.round((Date.now() - d.last) / 1000);
+      o.value = d.device;
+      o.textContent = (d.phone || d.device) + ' · ' + age + 's আগে';
+      $('#dev').appendChild(o);
+    });
+  }catch(e){}
+}
+
+$('#go').addEventListener('click', () => setTarget($('#manual').value.trim() || $('#dev').value));
+$('#dev').addEventListener('change', () => setTarget($('#dev').value));
+
+const last = new URLSearchParams(location.search).get('id') || localStorage.getItem('lastDev');
+if(last){ $('#manual').value = last; setTarget(last); }
+loadList();
+setInterval(loadList, 15000);
+</script>
+</body>
+</html>
